@@ -53,6 +53,7 @@ type Progress = {
 };
 
 const STORAGE_KEY = "letter-transform-station-progress-v1";
+const APP_VERSION = "1.0.1";
 
 const defaultProgress: Progress = {
   childName: "暖暖",
@@ -144,7 +145,12 @@ const toneQuestions = [
   { id: "d1-to-002", base: "ma", display: "mà", tone: 4, word: "轻轻一落", audio: "四声，从高到低滑下来。" }
 ];
 
-registerSW({ immediate: true });
+const updateServiceWorker = registerSW({
+  immediate: true,
+  onNeedRefresh() {
+    updateServiceWorker(true);
+  }
+});
 
 export function App() {
   const [progress, setProgress] = useState<Progress>(() => loadProgress());
@@ -672,6 +678,7 @@ function ParentReport({ progress, onPractice, onBack }: { progress: Progress; on
         <ReportStat label="今日完成" value={`${progress.completedTaskIds.length}/3`} />
         <ReportStat label="本周进步" value={`${weekDone} 项`} />
         <ReportStat label="星星" value={`${progress.stars}`} />
+        <ReportStat label="当前版本" value={APP_VERSION} />
       </div>
       <h2>容易混淆</h2>
       <div className="weak-list">

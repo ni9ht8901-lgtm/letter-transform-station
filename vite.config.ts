@@ -12,6 +12,9 @@ export default defineConfig({
       includeAssets: ["icons/icon-192.svg", "icons/icon-512.svg"],
       manifest: false,
       workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         globPatterns: ["**/*.{js,css,html,svg,webmanifest}"],
         globIgnores: ["**/visual-refs/**"],
         navigateFallback: "index.html",

@@ -20,6 +20,8 @@ assert.match(app, /playSoundEffect/, "sound effects should be wired into interac
 assert.match(app, /pickNaturalVoice/, "speech should prefer natural system voices when available");
 assert.match(app, /gameplay-steps/, "game screens should explain the play steps");
 assert.match(app, /mode-helper/, "game screens should explain the current sound world");
+assert.match(app, /APP_VERSION/, "app should expose a visible version for iPad cache checks");
+assert.match(app, /updateServiceWorker\(true\)/, "PWA should force-refresh when a new service worker is waiting");
 assert.match(app, /setView\("onboarding"\)/, "reset onboarding should immediately navigate to onboarding");
 assert.doesNotMatch(app, /听一听，这是/, "old unclear identity prompt should not be used");
 assert.match(styles, /#6CC26C/, "forest green design token should be used");
@@ -28,5 +30,6 @@ assert.doesNotMatch(styles, /\.game-shell\s*\{[^}]*overflow:\s*hidden/s, "game s
 assert.match(styles, /overflow-wrap:\s*anywhere/, "answer labels should wrap instead of overflowing cards");
 assert.match(styles, /\.game-art\s*\{[^}]*position:\s*relative/s, "game art should be a normal banner, not an overlapping background");
 assert.match(manifest, /字母变身局/, "PWA manifest should use product name");
+assert.match(readFileSync("vite.config.ts", "utf8"), /cleanupOutdatedCaches:\s*true/, "PWA should clean outdated caches");
 
 console.log("MVP structure checks passed");
