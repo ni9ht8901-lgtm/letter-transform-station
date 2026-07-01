@@ -66,22 +66,22 @@ const defaultProgress: Progress = {
   onboarded: false
 };
 
-const tasks: Array<{ id: TaskId; title: string; minutes: string; view: View; icon: string }> = [
-  { id: "identity", title: "听声音，找身份", minutes: "3题", view: "identity", icon: "♪" },
-  { id: "train", title: "拼音小火车", minutes: "2题", view: "train", icon: "→" },
-  { id: "tone", title: "声调过山车", minutes: "2题", view: "tone", icon: "~" }
+const tasks: Array<{ id: TaskId; title: string; minutes: string; view: View; icon: string; goal: string }> = [
+  { id: "identity", title: "听声音，找身份", minutes: "3题", view: "identity", icon: "♪", goal: "听读音，判断它属于拼音还是英文" },
+  { id: "train", title: "拼音小火车", minutes: "2题", view: "train", icon: "→", goal: "点两节车厢，把声母和韵母拼起来" },
+  { id: "tone", title: "声调过山车", minutes: "2题", view: "tone", icon: "~", goal: "听声调，选择一样高低变化的轨迹" }
 ];
 
 const copy = {
   correct: ["找到了，就是它！", "频道切得真快。"],
-  retry: ["字母没有变，世界变了。再看看现在是哪种模式。", "差一点。先看看现在是哪种模式。"]
+  retry: ["先别急，看看现在是哪一个世界，再点卡片。", "差一点。听声音、看世界、再选择。"]
 };
 
 const identityQuestions = [
   {
     id: "d1-id-001",
     mode: "pinyin" as Mode,
-    prompt: "听一听，这是谁的声音？",
+    prompt: "现在是拼音模式：听到 m，就点拼音声母 m。",
     soundText: "拼音 m，嘴巴轻轻闭上，m。",
     options: [
       { id: "opt-m", display: "m", helper: "拼音声母" },
@@ -93,7 +93,7 @@ const identityQuestions = [
   {
     id: "d1-id-002",
     mode: "english" as Mode,
-    prompt: "看见 a 在森林里，它是哪种身份？",
+    prompt: "现在是 English Mode：看见森林，就选英文 a。",
     soundText: "English Mode, letter a says apple sound.",
     options: [
       { id: "english-a", display: "English a", helper: "自然森林" },
@@ -106,7 +106,7 @@ const identityQuestions = [
   {
     id: "d1-id-003",
     mode: "pinyin" as Mode,
-    prompt: "找出混进拼音世界的卡片。",
+    prompt: "现在是拼音模式：找出混进来的英文卡片。",
     soundText: "现在是拼音模式，先看世界再开口。",
     options: [
       { id: "pinyin-ma", display: "ma", helper: "拼音小火车" },
@@ -212,7 +212,7 @@ export function App() {
       onModeChange={(mode) => save({ ...progress, mode })}
       onStart={() => { playSoundEffect("start"); setView(nextTask.view); }}
       onOpen={(nextView) => { playSoundEffect(nextView === "report" ? "tap" : "start"); setView(nextView); }}
-      onResetOnboarding={() => save({ ...progress, onboarded: false })}
+      onResetOnboarding={() => { save({ ...progress, onboarded: false }); setView("onboarding"); }}
     />
   );
 
@@ -322,7 +322,7 @@ function Home({
   onResetOnboarding
 }: {
   progress: Progress;
-  nextTask: { id: TaskId; title: string; minutes: string; view: View; icon: string };
+  nextTask: { id: TaskId; title: string; minutes: string; view: View; icon: string; goal: string };
   onModeChange: (mode: Mode) => void;
   onStart: () => void;
   onOpen: (view: View) => void;
@@ -358,7 +358,7 @@ function Home({
             <span className="task-icon">{task.icon}</span>
             <span>
               <strong>{task.title}</strong>
-              <small>{progress.completedTaskIds.includes(task.id) ? "已完成，可重玩" : task.minutes}</small>
+              <small>{progress.completedTaskIds.includes(task.id) ? "已完成，可重玩" : `${task.minutes} · ${task.goal}`}</small>
             </span>
             <b>{progress.completedTaskIds.includes(task.id) ? "完成" : "开始"}</b>
           </button>
@@ -424,27 +424,34 @@ function IdentityGame({ mode, onModeChange, onDone, onBack }: { mode: Mode; onMo
     setSelected(optionId);
     if (optionId === question.correctAnswer) {
       playSoundEffect("correct");
-      setFeedback(copy.correct[index % copy.correct.length]);
+      setFeedback(attempts > 0 ? "这次找对了。记住：先看世界，再开口。" : copy.correct[index % copy.correct.length]);
       if (index === identityQuestions.length - 1) {
-        onDone(makeEvent("identity", question.id, true, attempts + 1, undefined, startedAt.current));
+        onDone(makeEvent("identity", question.id, true, attempts + 1, attempts > 0 ? question.errorType : undefined, startedAt.current));
       } else {
-        window.setTimeout(() => { setIndex(index + 1); setAttempts(0); setSelected(undefined); setFeedback("下一题，先看世界。"); }, 500);
+        window.setTimeout(() => { setIndex(index + 1); setAttempts(0); setSelected(undefined); setFeedback("下一题，先看顶部的世界标签。"); }, 500);
       }
       return;
     }
     setAttempts(attempts + 1);
     playSoundEffect("retry");
-    setFeedback(attempts >= 1 ? "我把选择变少了，再听一次对比音。" : copy.retry[0]);
+    setFeedback(attempts >= 1 ? "我把选择变少了：只留下你刚点的和正确答案，再听一次。" : copy.retry[0]);
   };
 
   return (
-    <GameShell title="听声音，找身份" mode={mode} art={visualRefs.identity} onBack={onBack}>
+    <GameShell
+      title="听声音，找身份"
+      mode={mode}
+      art={visualRefs.identity}
+      onBack={onBack}
+      helper={mode === "english" ? "当前世界：English Mode。看英文森林，选英文身份。" : "当前世界：拼音模式。看灯笼小镇，选拼音身份。"}
+      steps={["先点播放，听老师读", "看顶部现在是哪种世界", "点和这个世界匹配的卡片"]}
+    >
       <p className="game-prompt">{question.prompt}</p>
       <button className="sound-button" type="button" onClick={() => { playSoundEffect("listen"); speak(question.soundText); }}>播放标准音</button>
       <div className="answer-grid">
         {visibleOptions.map((option) => (
-          <button key={option.id} className={selected === option.id ? "answer-card selected" : "answer-card"} type="button" onClick={() => answer(option.id)}>
-            <strong>{option.display}</strong>
+          <button key={option.id} className={selected === option.id ? "answer-card selected" : "answer-card"} type="button" onClick={() => answer(option.id)} aria-label={`${option.display}，${option.helper}`}>
+            <strong className="answer-label">{option.display}</strong>
             <span>{option.helper}</span>
           </button>
         ))}
@@ -482,8 +489,15 @@ function PinyinTrain({ onDone, onBack }: { onDone: (event: AnswerEvent) => void;
   };
 
   return (
-    <GameShell title="拼音小火车" mode="pinyin" art={visualRefs.train} onBack={onBack}>
-      <p className="game-prompt">把声母和韵母拼起来。</p>
+    <GameShell
+      title="拼音小火车"
+      mode="pinyin"
+      art={visualRefs.train}
+      onBack={onBack}
+      helper="玩法：点 m 和 a 两节车厢，把它们送上轨道，听它们拼成 ma。"
+      steps={["点声母车厢", "点韵母车厢", "按完成，听拼合声音"]}
+    >
+      <p className="game-prompt">今天要把 {question.initial} 和 {question.final} 拼起来。</p>
       <div className="train-yard">
         {[question.initial, question.final].map((car) => (
           <button key={car} draggable className={car === question.initial ? "train-car initial" : "train-car final"} type="button" onClick={() => addCar(car)} onDragStart={(event) => event.dataTransfer.setData("text/plain", car)}>
@@ -502,7 +516,7 @@ function PinyinTrain({ onDone, onBack }: { onDone: (event: AnswerEvent) => void;
         <strong>{question.word}</strong>
         <span>{question.scene}</span>
       </div>
-      <button className="primary-button" type="button" disabled={!done} onClick={finish}>播放拼合并完成</button>
+      <button className="primary-button" type="button" disabled={!done} onClick={finish}>{done ? "播放拼合并完成" : "先点两节车厢"}</button>
       <p className="feedback">{feedback}</p>
     </GameShell>
   );
@@ -542,8 +556,15 @@ function ToneCoaster({
   };
 
   return (
-    <GameShell title="声调过山车" mode="pinyin" art={visualRefs.tone} onBack={onBack}>
-      <p className="game-prompt">{question.display} · {question.word}</p>
+    <GameShell
+      title="声调过山车"
+      mode="pinyin"
+      art={visualRefs.tone}
+      onBack={onBack}
+      helper="玩法：先听目标音，再选和声音高低变化一样的轨迹。"
+      steps={["点播放目标音", "看四条声调轨迹", "点你听到的那一声"]}
+    >
+      <p className="game-prompt">目标音：{question.display}，词语：{question.word}</p>
       <button className="sound-button" type="button" onClick={() => { playSoundEffect("listen"); speak(question.audio); }}>播放目标音</button>
       <div className="tone-grid">
         {[1, 2, 3, 4].map((tone) => (
@@ -665,7 +686,23 @@ function ParentReport({ progress, onPractice, onBack }: { progress: Progress; on
   );
 }
 
-function GameShell({ title, mode, art, onBack, children }: { title: string; mode: Mode; art?: string; onBack: () => void; children: React.ReactNode }) {
+function GameShell({
+  title,
+  mode,
+  art,
+  helper,
+  steps,
+  onBack,
+  children
+}: {
+  title: string;
+  mode: Mode;
+  art?: string;
+  helper: string;
+  steps: string[];
+  onBack: () => void;
+  children: React.ReactNode;
+}) {
   return (
     <section className={`page narrow-page game-shell mode-${mode}`}>
       {art && <img className="game-art" src={art} alt="" />}
@@ -674,6 +711,10 @@ function GameShell({ title, mode, art, onBack, children }: { title: string; mode
         <span>{mode === "english" ? "English Mode · 自然森林" : "拼音模式 · 灯笼小镇"}</span>
       </div>
       <h1>{title}</h1>
+      <p className="mode-helper">{helper}</p>
+      <ol className="gameplay-steps" aria-label="玩法步骤">
+        {steps.map((step) => <li key={step}>{step}</li>)}
+      </ol>
       {children}
     </section>
   );
@@ -811,7 +852,24 @@ function speak(text: string) {
   if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.rate = 0.86;
-  utterance.pitch = 1.08;
+  const isChinese = /[\u3400-\u9fff]/.test(text);
+  utterance.lang = isChinese ? "zh-CN" : "en-US";
+  utterance.rate = isChinese ? 0.82 : 0.9;
+  utterance.pitch = 1.05;
+  const voice = pickNaturalVoice(utterance.lang);
+  if (voice) utterance.voice = voice;
   window.speechSynthesis.speak(utterance);
+}
+
+function pickNaturalVoice(lang: string) {
+  const voices = window.speechSynthesis.getVoices();
+  const exactLang = voices.filter((voice) => voice.lang.toLowerCase() === lang.toLowerCase());
+  const sameLanguage = voices.filter((voice) => voice.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+  const candidates = exactLang.length > 0 ? exactLang : sameLanguage;
+  const preferredNames = lang.startsWith("zh")
+    ? ["Tingting", "Yu-shu", "Meijia", "Flo", "Eddy", "美佳"]
+    : ["Samantha", "Ava", "Karen", "Daniel", "Flo", "Eddy"];
+  return preferredNames
+    .map((name) => candidates.find((voice) => voice.name.toLowerCase().includes(name.toLowerCase())))
+    .find(Boolean) ?? candidates[0];
 }

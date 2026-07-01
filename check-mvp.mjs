@@ -17,8 +17,16 @@ assert.match(app, /indexedDB/, "offline progress should use IndexedDB");
 assert.match(app, /MediaRecorder/, "recording fallback should be implemented");
 assert.match(app, /AudioContext/, "sound effects should use Web Audio");
 assert.match(app, /playSoundEffect/, "sound effects should be wired into interactions");
+assert.match(app, /pickNaturalVoice/, "speech should prefer natural system voices when available");
+assert.match(app, /gameplay-steps/, "game screens should explain the play steps");
+assert.match(app, /mode-helper/, "game screens should explain the current sound world");
+assert.match(app, /setView\("onboarding"\)/, "reset onboarding should immediately navigate to onboarding");
+assert.doesNotMatch(app, /听一听，这是/, "old unclear identity prompt should not be used");
 assert.match(styles, /#6CC26C/, "forest green design token should be used");
 assert.match(styles, /#FFB25C/, "warm orange design token should be used");
+assert.doesNotMatch(styles, /\.game-shell\s*\{[^}]*overflow:\s*hidden/s, "game shell must not clip content on iPad");
+assert.match(styles, /overflow-wrap:\s*anywhere/, "answer labels should wrap instead of overflowing cards");
+assert.match(styles, /\.game-art\s*\{[^}]*position:\s*relative/s, "game art should be a normal banner, not an overlapping background");
 assert.match(manifest, /字母变身局/, "PWA manifest should use product name");
 
 console.log("MVP structure checks passed");

@@ -508,8 +508,10 @@ h2 {
 
 .answer-card strong {
   display: block;
-  font-size: clamp(36px, 12vw, 68px);
-  line-height: 1;
+  font-size: clamp(30px, 8vw, 56px);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 
 .answer-card span {
@@ -965,20 +967,44 @@ h2 {
 
 .game-shell {
   position: relative;
-  min-height: calc(100vh - 128px);
-  overflow: hidden;
+  width: min(100%, 720px);
+  min-height: auto;
+  overflow: visible;
   background: rgba(255,249,237,.94);
 }
 
-.game-art,
+.game-topbar {
+  flex-wrap: wrap;
+}
+
+.game-topbar span {
+  max-width: 100%;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.game-art {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: calc(100% + 36px);
+  height: clamp(120px, 22vw, 190px);
+  margin: -18px -18px 14px;
+  border-radius: 34px 34px 24px 24px;
+  object-fit: cover;
+  object-position: 50% 36%;
+  opacity: 1;
+}
+
 .report-art {
   position: absolute;
   inset: 0;
   z-index: 0;
   width: 100%;
-  height: 52%;
+  height: min(320px, 34vh);
   object-fit: cover;
-  opacity: .92;
+  opacity: .28;
 }
 
 .game-shell > *:not(.game-art),
@@ -988,29 +1014,79 @@ h2 {
 }
 
 .game-shell::after {
+  display: none;
   content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 0;
-  height: 58%;
-  border-radius: 34px 34px 0 0;
-  background: linear-gradient(180deg, rgba(255,249,237,.7), rgba(255,249,237,.98) 24%);
 }
 
 .game-shell h1 {
   display: block;
-  width: fit-content;
-  margin: 12px auto 28px;
+  width: min(100%, 520px);
+  margin: 14px auto 14px;
   border: 5px solid #d89b4e;
   border-radius: 22px;
   background: #fff5d8;
-  padding: 12px 24px;
+  padding: 12px 18px;
   color: #d95624;
-  font-size: clamp(32px, 9vw, 48px);
+  font-size: clamp(30px, 7vw, 46px);
+  line-height: 1.05;
+  text-align: center;
   box-shadow: 0 6px 14px rgba(80,55,30,.18);
   text-shadow: 0 2px 0 rgba(255,255,255,.8);
+}
+
+.mode-helper {
+  margin: 0 0 12px;
+  border: 2px solid rgba(238, 223, 200, .95);
+  border-radius: 20px;
+  background: rgba(255, 253, 248, .94);
+  padding: 12px 14px;
+  color: var(--text);
+  font-size: clamp(17px, 3.5vw, 21px);
+  font-weight: 900;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.gameplay-steps {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.gameplay-steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: center;
+  gap: 8px;
+  border-radius: 18px;
+  background: rgba(255, 244, 214, .96);
+  padding: 9px 12px;
+  color: var(--text);
+  font-size: clamp(15px, 3vw, 18px);
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.gameplay-steps li::before {
+  content: counter(step);
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--orange);
+  color: white;
+}
+
+@media (min-width: 720px) {
+  .gameplay-steps {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 .game-prompt {
@@ -1019,7 +1095,12 @@ h2 {
   background: rgba(255,253,248,.94);
   padding: 16px;
   color: var(--text);
+  font-size: clamp(18px, 3.8vw, 24px);
   text-align: center;
+}
+
+.sound-button {
+  margin-top: 10px;
 }
 
 .answer-card,
@@ -1030,6 +1111,17 @@ h2 {
 
 .answer-card strong {
   text-shadow: 0 3px 0 rgba(80,55,30,.12);
+}
+
+.answer-card {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.answer-label {
+  max-width: 100%;
 }
 
 .report-page {
